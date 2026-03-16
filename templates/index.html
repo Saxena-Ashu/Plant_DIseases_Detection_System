@@ -1,0 +1,325 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Plant Disease Detection System{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 text-center">
+                <h1 class="display-4 fw-bold mb-4">
+                    {% if farmer_language == 'hi' %}
+                        फसल रोग पहचान प्रणाली
+                    {% else %}
+                        Plant Disease Detection System
+                    {% endif %}
+                </h1>
+                <p class="lead mb-4">
+                    {% if farmer_language == 'hi' %}
+                        AI और मशीन लर्निंग का उपयोग करके अपनी फसलों की बीमारियों की तुरंत पहचान करें। IFFCO की विशेषज्ञता के साथ सटीक इलाज की सिफारिशें प्राप्त करें।
+                    {% else %}
+                        Instantly identify crop diseases using AI and machine learning. Get accurate treatment recommendations with IFFCO's expertise.
+                    {% endif %}
+                </p>
+                {% if not session.farmer_id %}
+                <div class="d-flex gap-3 justify-content-center">
+                    <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-user-plus me-2"></i>
+                        {% if farmer_language == 'hi' %}पंजीकरण करें{% else %}Get Started{% endif %}
+                    </a>
+                    <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-sign-in-alt me-2"></i>
+                        {% if farmer_language == 'hi' %}लॉगिन{% else %}Login{% endif %}
+                    </a>
+                </div>
+                {% else %}
+                <div class="d-flex gap-3 justify-content-center">
+                    <a href="{{ url_for('upload') }}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-camera me-2"></i>
+                        {% if farmer_language == 'hi' %}रोग जांच शुरू करें{% else %}Start Disease Check{% endif %}
+                    </a>
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-tachometer-alt me-2"></i>
+                        {% if farmer_language == 'hi' %}डैशबोर्ड{% else %}Dashboard{% endif %}
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row mb-5">
+            <div class="col-12 text-center">
+                <h2 class="display-5 fw-bold mb-3">
+                    {% if farmer_language == 'hi' %}
+                        मुख्य सुविधाएं
+                    {% else %}
+                        Key Features
+                    {% endif %}
+                </h2>
+                <p class="lead text-muted">
+                    {% if farmer_language == 'hi' %}
+                        आधुनिक तकनीक के साथ किसानों की मदद करने वाली सुविधाएं
+                    {% else %}
+                        Advanced features to help farmers with modern technology
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center">
+                        <div class="feature-icon">
+                            <i class="fas fa-camera"></i>
+                        </div>
+                        <h5 class="card-title">
+                            {% if farmer_language == 'hi' %}
+                                तस्वीर से पहचान
+                            {% else %}
+                                Image Recognition
+                            {% endif %}
+                        </h5>
+                        <p class="card-text">
+                            {% if farmer_language == 'hi' %}
+                                पत्ती की तस्वीर खींचें और तुरंत रोग की पहचान करें
+                            {% else %}
+                                Take a photo of the leaf and instantly identify the disease
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center">
+                        <div class="feature-icon">
+                            <i class="fas fa-brain"></i>
+                        </div>
+                        <h5 class="card-title">
+                            {% if farmer_language == 'hi' %}
+                                AI आधारित विश्लेषण
+                            {% else %}
+                                AI-Powered Analysis
+                            {% endif %}
+                        </h5>
+                        <p class="card-text">
+                            {% if farmer_language == 'hi' %}
+                                उन्नत मशीन लर्निंग मॉडल से सटीक निदान
+                            {% else %}
+                                Accurate diagnosis using advanced machine learning models
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center">
+                        <div class="feature-icon">
+                            <i class="fas fa-pills"></i>
+                        </div>
+                        <h5 class="card-title">
+                            {% if farmer_language == 'hi' %}
+                                IFFCO उत्पाद सुझाव
+                            {% else %}
+                                IFFCO Recommendations
+                            {% endif %}
+                        </h5>
+                        <p class="card-text">
+                            {% if farmer_language == 'hi' %}
+                                विशिष्ट रोगों के लिए IFFCO उर्वरक और रसायन की सिफारिश
+                            {% else %}
+                                Specific IFFCO fertilizer and chemical recommendations for diseases
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center">
+                        <div class="feature-icon">
+                            <i class="fab fa-youtube"></i>
+                        </div>
+                        <h5 class="card-title">
+                            {% if farmer_language == 'hi' %}
+                                वीडियो गाइड
+                            {% else %}
+                                Video Guides
+                            {% endif %}
+                        </h5>
+                        <p class="card-text">
+                            {% if farmer_language == 'hi' %}
+                                YouTube पर इलाज के तरीकों के शिक्षात्मक वीडियो
+                            {% else %}
+                                Educational YouTube videos for treatment methods
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row mb-5">
+            <div class="col-12 text-center">
+                <h2 class="display-5 fw-bold mb-3">
+                    {% if farmer_language == 'hi' %}
+                        यह कैसे काम करता है?
+                    {% else %}
+                        How It Works?
+                    {% endif %}
+                </h2>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <div class="display-1 text-primary mb-3">1</div>
+                        <h5 class="card-title">
+                            {% if farmer_language == 'hi' %}
+                                पंजीकरण करें
+                            {% else %}
+                                Register
+                            {% endif %}
+                        </h5>
+                        <p class="card-text">
+                            {% if farmer_language == 'hi' %}
+                                अपने फोन नंबर से OTP के साथ पंजीकरण करें
+                            {% else %}
+                                Register with your phone number using OTP verification
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <div class="display-1 text-primary mb-3">2</div>
+                        <h5 class="card-title">
+                            {% if farmer_language == 'hi' %}
+                                फोटो अपलोड करें
+                            {% else %}
+                                Upload Photo
+                            {% endif %}
+                        </h5>
+                        <p class="card-text">
+                            {% if farmer_language == 'hi' %}
+                                बीमार पत्ती या पौधे की स्पष्ट तस्वीर खींचें और अपलोड करें
+                            {% else %}
+                                Take and upload a clear photo of the diseased leaf or plant
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <div class="display-1 text-primary mb-3">3</div>
+                        <h5 class="card-title">
+                            {% if farmer_language == 'hi' %}
+                                परिणाम प्राप्त करें
+                            {% else %}
+                                Get Results
+                            {% endif %}
+                        </h5>
+                        <p class="card-text">
+                            {% if farmer_language == 'hi' %}
+                                रोग की पहचान, इलाज की सिफारिश और शिक्षात्मक वीडियो देखें
+                            {% else %}
+                                View disease identification, treatment recommendations and educational videos
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Statistics Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-md-3 col-6 mb-4">
+                <div class="stat-card">
+                    <div class="stat-number">93%</div>
+                    <div class="stat-label">
+                        {% if farmer_language == 'hi' %}सटीकता{% else %}Accuracy{% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6 mb-4">
+                <div class="stat-card">
+                    <div class="stat-number">38+</div>
+                    <div class="stat-label">
+                        {% if farmer_language == 'hi' %}रोग प्रकार{% else %}Disease Types{% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6 mb-4">
+                <div class="stat-card">
+                    <div class="stat-number">10K+</div>
+                    <div class="stat-label">
+                        {% if farmer_language == 'hi' %}खुश किसान{% else %}Happy Farmers{% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6 mb-4">
+                <div class="stat-card">
+                    <div class="stat-number">24/7</div>
+                    <div class="stat-label">
+                        {% if farmer_language == 'hi' %}उपलब्धता{% else %}Availability{% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+{% if not session.farmer_id %}
+<section class="py-5 bg-primary text-white">
+    <div class="container text-center">
+        <h2 class="display-5 fw-bold mb-3">
+            {% if farmer_language == 'hi' %}
+                आज ही शुरू करें
+            {% else %}
+                Get Started Today
+            {% endif %}
+        </h2>
+        <p class="lead mb-4">
+            {% if farmer_language == 'hi' %}
+                अपनी फसलों की सुरक्षा के लिए अभी पंजीकरण करें और AI की शक्ति का उपयोग करें
+            {% else %}
+                Register now to protect your crops and harness the power of AI
+            {% endif %}
+        </p>
+        <a href="{{ url_for('register') }}" class="btn btn-light btn-lg">
+            <i class="fas fa-rocket me-2"></i>
+            {% if farmer_language == 'hi' %}निःशुल्क पंजीकरण{% else %}Free Registration{% endif %}
+        </a>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Plant Disease Detection System{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card">
+                <div class="card-header text-center">
+                    <h3>
+                        <i class="fas fa-sign-in-alt me-2"></i>
+                        {% if farmer_language == 'hi' %}
+                            {% if request.args.get('verify_otp') or verify_otp %}
+                                OTP सत्यापन
+                            {% else %}
+                                किसान लॉगिन
+                            {% endif %}
+                        {% else %}
+                            {% if request.args.get('verify_otp') or verify_otp %}
+                                OTP Verification
+                            {% else %}
+                                Farmer Login
+                            {% endif %}
+                        {% endif %}
+                    </h3>
+                </div>
+                <div class="card-body">
+                    {% if request.args.get('verify_otp') or verify_otp %}
+                    <!-- OTP Verification Form -->
+                    <form method="POST" action="{{ url_for('verify_login_otp') }}">
+                        <div class="mb-3 text-center">
+                            <i class="fas fa-mobile-alt fa-3x text-primary mb-3"></i>
+                            <p>
+                                {% if farmer_language == 'hi' %}
+                                    आपके फोन नंबर पर भेजा गया OTP दर्ज करें
+                                {% else %}
+                                    Enter the OTP sent to your phone number
+                                {% endif %}
+                            </p>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="otp" class="form-label">
+                                {% if farmer_language == 'hi' %}OTP{% else %}OTP{% endif %}
+                            </label>
+                            <input type="text" class="form-control text-center" id="otp" name="otp" 
+                                   placeholder="{% if farmer_language == 'hi' %}6 अंकों का OTP{% else %}6-digit OTP{% endif %}" 
+                                   maxlength="6" required>
+                            <div class="form-text">
+                                {% if farmer_language == 'hi' %}
+                                    डेमो के लिए OTP: 123456
+                                {% else %}
+                                    Demo OTP: 123456
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-check me-2"></i>
+                                {% if farmer_language == 'hi' %}सत्यापित करें{% else %}Verify{% endif %}
+                            </button>
+                        </div>
+                        
+                        <div class="text-center mt-3">
+                            <a href="{{ url_for('login') }}" class="text-decoration-none">
+                                {% if farmer_language == 'hi' %}वापस जाएं{% else %}Go Back{% endif %}
+                            </a>
+                        </div>
+                    </form>
+                    {% else %}
+                    <!-- Login Form -->
+                    <form method="POST">
+                        <div class="mb-4 text-center">
+                            <i class="fas fa-leaf fa-3x text-success mb-3"></i>
+                            <p class="text-muted">
+                                {% if farmer_language == 'hi' %}
+                                    अपने खाते में लॉगिन करें और फसलों की सुरक्षा करें
+                                {% else %}
+                                    Login to your account and protect your crops
+                                {% endif %}
+                            </p>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="phone" class="form-label">
+                                {% if farmer_language == 'hi' %}फोन नंबर{% else %}Phone Number{% endif %}
+                            </label>
+                            <input type="tel" class="form-control" id="phone" name="phone" 
+                                   placeholder="{% if farmer_language == 'hi' %}पंजीकृत फोन नंबर{% else %}Registered phone number{% endif %}" 
+                                   pattern="[0-9]{10}" maxlength="10" required>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-paper-plane me-2"></i>
+                                {% if farmer_language == 'hi' %}OTP भेजें{% else %}Send OTP{% endif %}
+                            </button>
+                        </div>
+                        
+                        <div class="text-center mt-3">
+                            <p class="mb-0">
+                                {% if farmer_language == 'hi' %}
+                                    नया उपयोगकर्ता?
+                                {% else %}
+                                    New user?
+                                {% endif %}
+                                <a href="{{ url_for('register') }}" class="text-decoration-none">
+                                    {% if farmer_language == 'hi' %}पंजीकरण करें{% else %}Register{% endif %}
+                                </a>
+                            </p>
+                        </div>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Quick Access -->
+            <div class="row mt-4">
+                <div class="col-4">
+                    <div class="text-center">
+                        <i class="fas fa-camera fa-2x text-primary mb-2"></i>
+                        <h6>
+                            {% if farmer_language == 'hi' %}तुरंत जांच{% else %}Quick Check{% endif %}
+                        </h6>
+                        <small class="text-muted">
+                            {% if farmer_language == 'hi' %}रोग पहचान{% else %}Disease Detection{% endif %}
+                        </small>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="text-center">
+                        <i class="fas fa-history fa-2x text-success mb-2"></i>
+                        <h6>
+                            {% if farmer_language == 'hi' %}इतिहास{% else %}History{% endif %}
+                        </h6>
+                        <small class="text-muted">
+                            {% if farmer_language == 'hi' %}पिछली जांच{% else %}Past Checks{% endif %}
+                        </small>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="text-center">
+                        <i class="fas fa-pills fa-2x text-warning mb-2"></i>
+                        <h6>
+                            {% if farmer_language == 'hi' %}इलाज{% else %}Treatment{% endif %}
+                        </h6>
+                        <small class="text-muted">
+                            {% if farmer_language == 'hi' %}IFFCO उत्पाद{% else %}IFFCO Products{% endif %}
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Phone number formatting
+    const phoneInput = document.getElementById('phone');
+    if (phoneInput) {
+        phoneInput.addEventListener('input', function() {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+    }
+    
+    // OTP input formatting
+    const otpInput = document.getElementById('otp');
+    if (otpInput) {
+        otpInput.addEventListener('input', function() {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+        
+        // Auto-submit on 6 digits
+        otpInput.addEventListener('input', function() {
+            if (this.value.length === 6) {
+                this.form.submit();
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

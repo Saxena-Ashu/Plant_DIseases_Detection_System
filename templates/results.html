@@ -1,0 +1,491 @@
+{% extends "base.html" %}
+
+{% block title %}Disease Detection Results - Plant Disease Detection System{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Results Header -->
+            <div class="card mb-4">
+                <div class="card-header text-center">
+                    <h3>
+                        <i class="fas fa-microscope me-2"></i>
+                        {% if farmer_language == 'hi' %}
+                            रोग निदान परिणाम
+                        {% else %}
+                            Disease Detection Results
+                        {% endif %}
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-4 text-center">
+                            {% if detection and detection.image_data %}
+                            <img src="data:image/jpeg;base64,{{ detection.image_data }}" 
+                                 class="img-fluid rounded zoomable-image" 
+                                 style="max-height: 250px; cursor: pointer;"
+                                 alt="Uploaded Plant Image">
+                            {% else %}
+                            <div class="bg-light rounded d-flex align-items-center justify-content-center" 
+                                 style="height: 250px;">
+                                <i class="fas fa-leaf fa-4x text-muted"></i>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-8">
+                            <div class="result-card">
+                                <h4 class="mb-3">
+                                    {% if farmer_language == 'hi' %}
+                                        {{ translate_text(prediction.plant, 'hi') }} - {{ translate_text(prediction.disease, 'hi') }}
+                                    {% else %}
+                                        {{ prediction.plant }} - {{ prediction.disease }}
+                                    {% endif %}
+                                </h4>
+                                
+                                <!-- Confidence Score -->
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">
+                                        {% if farmer_language == 'hi' %}विश्वास स्तर{% else %}Confidence Level{% endif %}
+                                    </label>
+                                    <div class="progress" style="height: 20px;">
+                                        <div class="progress-bar" 
+                                             style="width: {{ prediction.confidence * 100 }}%; background-color: {{ 'var(--bs-success)' if prediction.confidence > 0.8 else 'var(--bs-warning)' if prediction.confidence > 0.6 else 'var(--bs-danger)' }};">
+                                            {{ "%.1f"|format(prediction.confidence * 100) }}%
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Disease Severity -->
+                                <div class="mb-3">
+                                    <span class="badge 
+                                        {% if prediction.confidence >= 0.9 %}bg-danger
+                                        {% elif prediction.confidence >= 0.7 %}bg-warning
+                                        {% elif prediction.confidence >= 0.5 %}bg-info
+                                        {% else %}bg-secondary{% endif %} fs-6">
+                                        {% if farmer_language == 'hi' %}
+                                            गंभीरता: 
+                                            {% if prediction.confidence >= 0.9 %}उच्च
+                                            {% elif prediction.confidence >= 0.7 %}मध्यम
+                                            {% elif prediction.confidence >= 0.5 %}कम
+                                            {% else %}अनिश्चित{% endif %}
+                                        {% else %}
+                                            Severity: 
+                                            {% if prediction.confidence >= 0.9 %}High
+                                            {% elif prediction.confidence >= 0.7 %}Medium
+                                            {% elif prediction.confidence >= 0.5 %}Low
+                                            {% else %}Uncertain{% endif %}
+                                        {% endif %}
+                                    </span>
+                                </div>
+
+                                <!-- Detection Date -->
+                                {% if detection %}
+                                <small class="text-muted">
+                                    <i class="fas fa-calendar me-1"></i>
+                                    {% if farmer_language == 'hi' %}
+                                        जांच की तारीख: {{ detection.created_at.strftime('%d %B %Y, %I:%M %p') }}
+                                    {% else %}
+                                        Detection Date: {{ detection.created_at.strftime('%d %B %Y, %I:%M %p') }}
+                                    {% endif %}
+                                </small>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Treatment Recommendations -->
+                <div class="col-md-6">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-pills me-2"></i>
+                                {% if farmer_language == 'hi' %}
+                                    इलाज की सिफारिश
+                                {% else %}
+                                    Treatment Recommendations
+                                {% endif %}
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="treatment-section">
+                                <p class="mb-3">
+                                    {% if farmer_language == 'hi' %}
+                                        {{ translate_text(prediction.treatment, 'hi') }}
+                                    {% else %}
+                                        {{ prediction.treatment }}
+                                    {% endif %}
+                                </p>
+                                
+                                <!-- IFFCO Recommendations -->
+                                {% if iffco_recommendations %}
+                                <div class="iffco-recommendations">
+                                    <h6 class="text-warning">
+                                        <i class="fas fa-award me-2"></i>
+                                        {% if farmer_language == 'hi' %}
+                                            IFFCO उत्पाद सुझाव
+                                        {% else %}
+                                            IFFCO Product Recommendations
+                                        {% endif %}
+                                    </h6>
+                                    
+                                    <!-- Fertilizers -->
+                                    <div class="mb-3">
+                                        <strong>
+                                            {% if farmer_language == 'hi' %}उर्वरक:{% else %}Fertilizers:{% endif %}
+                                        </strong>
+                                        <ul class="list-unstyled ms-3">
+                                            {% for fertilizer in iffco_recommendations.fertilizers %}
+                                            <li><i class="fas fa-seedling text-success me-2"></i>{{ fertilizer }}</li>
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+                                    
+                                    <!-- Chemicals -->
+                                    <div class="mb-3">
+                                        <strong>
+                                            {% if farmer_language == 'hi' %}रसायन:{% else %}Chemicals:{% endif %}
+                                        </strong>
+                                        <ul class="list-unstyled ms-3">
+                                            {% for chemical in iffco_recommendations.chemicals %}
+                                            <li><i class="fas fa-flask text-info me-2"></i>{{ chemical }}</li>
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+                                    
+                                    <!-- Dosage -->
+                                    <div class="alert alert-info">
+                                        <strong>
+                                            {% if farmer_language == 'hi' %}मात्रा:{% else %}Dosage:{% endif %}
+                                        </strong>
+                                        {{ iffco_recommendations.dosage }}
+                                    </div>
+                                    
+                                    <!-- Application -->
+                                    <div class="alert alert-warning">
+                                        <strong>
+                                            {% if farmer_language == 'hi' %}प्रयोग विधि:{% else %}Application:{% endif %}
+                                        </strong>
+                                        {% if farmer_language == 'hi' %}
+                                            {{ translate_text(iffco_recommendations.application, 'hi') }}
+                                        {% else %}
+                                            {{ iffco_recommendations.application }}
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Local Videos Section -->
+                <div class="col-md-6">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-video me-2"></i>
+                                {% if farmer_language == 'hi' %}
+                                    शिक्षात्मक वीडियो
+                                {% else %}
+                                    Educational Videos
+                                {% endif %}
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <video width="100%" height="180" controls>
+                                        <source src="{{ url_for('static', filename='videos/video1.mp4') }}" type="video/mp4">
+                                        Your browser does not support the video tag.
+                                    </video>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <video width="100%" height="180" controls>
+                                        <source src="{{ url_for('static', filename='videos/video2.mp4') }}" type="video/mp4">
+                                        Your browser does not support the video tag.
+                                    </video>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <video width="100%" height="180" controls>
+                                        <source src="{{ url_for('static', filename='videos/video3.mp4') }}" type="video/mp4">
+                                        Your browser does not support the video tag.
+                                    </video>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <video width="100%" height="180" controls>
+                                        <source src="{{ url_for('static', filename='videos/video4.mp4') }}" type="video/mp4">
+                                        Your browser does not support the video tag.
+                                    </video>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="card">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>
+                                {% if farmer_language == 'hi' %}
+                                    इलाज की स्थिति
+                                {% else %}
+                                    Treatment Status
+                                {% endif %}
+                            </h6>
+                            {% if detection and detection.is_cured %}
+                                <span class="badge bg-success fs-6">
+                                    <i class="fas fa-check me-2"></i>
+                                    {% if farmer_language == 'hi' %}
+                                        सफलतापूर्वक ठीक हो गया
+                                    {% else %}
+                                        Successfully Treated
+                                    {% endif %}
+                                </span>
+                                <p class="small text-muted mt-1">
+                                    {% if farmer_language == 'hi' %}
+                                        ठीक होने की तारीख: {{ detection.cure_date.strftime('%d %B %Y') if detection.cure_date else 'N/A' }}
+                                    {% else %}
+                                        Cure Date: {{ detection.cure_date.strftime('%d %B %Y') if detection.cure_date else 'N/A' }}
+                                    {% endif %}
+                                </p>
+                            {% else %}
+                                <span class="badge bg-warning fs-6">
+                                    <i class="fas fa-clock me-2"></i>
+                                    {% if farmer_language == 'hi' %}
+                                        इलाज जारी है
+                                    {% else %}
+                                        Treatment Ongoing
+                                    {% endif %}
+                                </span>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6 text-md-end">
+                            <div class="d-grid d-md-block gap-2">
+                                {% if detection and not detection.is_cured %}
+                                <a href="{{ url_for('mark_cured', detection_id=detection_id) }}" 
+                                   class="btn btn-success"
+                                   onclick="return confirm('{% if farmer_language == 'hi' %}क्या इलाज सफल रहा?{% else %}Was the treatment successful?{% endif %}')">
+
+                                    <i class="fas fa-check me-2"></i>
+                                    {% if farmer_language == 'hi' %}
+                                        ठीक हो गया
+                                    {% else %}
+                                        Mark as Cured
+                                    {% endif %}
+                                </a>
+                                {% endif %}
+                                
+                                <a href="{{ url_for('upload') }}" class="btn btn-primary">
+                                    <i class="fas fa-camera me-2"></i>
+                                    {% if farmer_language == 'hi' %}
+                                        नई जांच
+                                    {% else %}
+                                        New Check
+                                    {% endif %}
+                                </a>
+                                
+                                <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-tachometer-alt me-2"></i>
+                                    {% if farmer_language == 'hi' %}
+                                        डैशबोर्ड
+                                    {% else %}
+                                        Dashboard
+                                    {% endif %}
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Additional Information -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>
+                        {% if farmer_language == 'hi' %}
+                            अतिरिक्त जानकारी
+                        {% else %}
+                            Additional Information
+                        {% endif %}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>
+                                {% if farmer_language == 'hi' %}
+                                    सामान्य सुझाव
+                                {% else %}
+                                    General Tips
+                                {% endif %}
+                            </h6>
+                            <ul class="list-unstyled">
+                                <li class="mb-2">
+                                    <i class="fas fa-check text-success me-2"></i>
+                                    {% if farmer_language == 'hi' %}
+                                        नियमित रूप से पौधों की जांच करें
+                                    {% else %}
+                                        Monitor plants regularly
+                                    {% endif %}
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-check text-success me-2"></i>
+                                    {% if farmer_language == 'hi' %}
+                                        स्वच्छता बनाए रखें
+                                    {% else %}
+                                        Maintain field hygiene
+                                    {% endif %}
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-check text-success me-2"></i>
+                                    {% if farmer_language == 'hi' %}
+                                        उचित जल निकासी सुनिश्चित करें
+                                    {% else %}
+                                        Ensure proper drainage
+                                    {% endif %}
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>
+                                {% if farmer_language == 'hi' %}
+                                    संपर्क सहायता
+                                {% else %}
+                                    Contact Support
+                                {% endif %}
+                            </h6>
+                            <p class="mb-2">
+                                <i class="fas fa-phone text-primary me-2"></i>
+                                {% if farmer_language == 'hi' %}
+                                    IFFCO हेल्पलाइन: 1800-103-1967
+                                {% else %}
+                                    IFFCO Helpline: 1800-103-1967
+                                {% endif %}
+                            </p>
+                            <p class="mb-2">
+                                <i class="fas fa-envelope text-primary me-2"></i>
+                                support@iffco.coop
+                            </p>
+                            <p class="mb-0">
+                                <i class="fas fa-globe text-primary me-2"></i>
+                                www.iffco.coop
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize image zoom
+    const zoomableImages = document.querySelectorAll('.zoomable-image');
+    zoomableImages.forEach(img => {
+        img.addEventListener('click', function() {
+            const modal = document.createElement('div');
+            modal.className = 'image-modal';
+            modal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.9);
+                z-index: 10000;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                cursor: pointer;
+            `;
+
+            const enlargedImg = document.createElement('img');
+            enlargedImg.src = this.src;
+            enlargedImg.style.cssText = `
+                max-width: 90%;
+                max-height: 90%;
+                border-radius: 10px;
+            `;
+
+            modal.appendChild(enlargedImg);
+            modal.addEventListener('click', () => modal.remove());
+            document.body.appendChild(modal);
+        });
+    });
+});
+</script>
+
+
+
+<style>
+/* Fix visibility in Disease Detection Results */
+.result-card {
+    background-color: #f8fafc; /* soft light background */
+    border-radius: 12px;
+    padding: 20px;
+    color: #1b2a2f; /* dark text for visibility */
+}
+
+/* Make the title stand out */
+.result-card h4 {
+    font-weight: 600;
+    color: #1b2a2f !important;
+}
+
+/* Label text (like Confidence Level) */
+.result-card .form-label {
+    color: #1b2a2f !important;
+    font-weight: 600;
+}
+
+/* Progress bar container */
+.result-card .progress {
+    background-color: #d9e2ec;
+    border-radius: 8px;
+}
+
+/* Progress bar value text (inside bar) */
+.result-card .progress-bar {
+    font-weight: 600;
+    color: #fff;
+}
+
+/* Confidence badge (Severity) */
+.result-card .badge {
+    color: #fff !important;
+    padding: 8px 12px;
+    border-radius: 6px;
+}
+
+/* Detection Date text */
+.result-card small.text-muted {
+    color: #495057 !important;
+    font-weight: 500;
+}
+
+/* Make the entire result visually distinct */
+.card-body {
+    background-color: #101820 !important; /* dark navy backdrop for the card */
+    color: #f8f9fa !important;
+}
+
+/* Prevent text from fading into white area */
+.card-body .result-card {
+    background-color: #ffffff;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+</style>
+
+
+{% endblock %}

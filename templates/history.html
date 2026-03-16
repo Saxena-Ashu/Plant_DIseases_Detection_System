@@ -1,0 +1,311 @@
+{% extends "base.html" %}
+
+{% block title %}Detection History - Plant Disease Detection System{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h2 class="mb-1">
+                                <i class="fas fa-history me-2"></i>
+                                {% if farmer_language == 'hi' %}
+                                    रोग जांच का इतिहास
+                                {% else %}
+                                    Disease Detection History
+                                {% endif %}
+                            </h2>
+                            <p class="text-muted mb-0">
+                                {% if farmer_language == 'hi' %}
+                                    आपकी सभी फसल जांच का पूरा रिकॉर्ड
+                                {% else %}
+                                    Complete record of all your crop checks
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <a href="{{ url_for('upload') }}" class="btn btn-primary">
+                                <i class="fas fa-plus me-2"></i>
+                                {% if farmer_language == 'hi' %}नई जांच{% else %}New Check{% endif %}
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if detections %}
+    <!-- Filter and Sort Options -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body py-2">
+                    <div class="row align-items-center">
+                        <div class="col-auto">
+                            <strong>
+                                {% if farmer_language == 'hi' %}फिल्टर:{% else %}Filter:{% endif %}
+                            </strong>
+                        </div>
+                        <div class="col">
+                            <select class="form-select form-select-sm" id="status-filter">
+                                <option value="all">
+                                    {% if farmer_language == 'hi' %}सभी{% else %}All{% endif %}
+                                </option>
+                                <option value="cured">
+                                    {% if farmer_language == 'hi' %}ठीक हो गए{% else %}Cured{% endif %}
+                                </option>
+                                <option value="ongoing">
+                                    {% if farmer_language == 'hi' %}इलाज जारी{% else %}Ongoing Treatment{% endif %}
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body py-2">
+                    <div class="row align-items-center">
+                        <div class="col-auto">
+                            <strong>
+                                {% if farmer_language == 'hi' %}क्रम:{% else %}Sort:{% endif %}
+                            </strong>
+                        </div>
+                        <div class="col">
+                            <select class="form-select form-select-sm" id="sort-option">
+                                <option value="newest">
+                                    {% if farmer_language == 'hi' %}नवीनतम पहले{% else %}Newest First{% endif %}
+                                </option>
+                                <option value="oldest">
+                                    {% if farmer_language == 'hi' %}पुराने पहले{% else %}Oldest First{% endif %}
+                                </option>
+                                <option value="confidence">
+                                    {% if farmer_language == 'hi' %}विश्वास स्तर{% else %}Confidence Level{% endif %}
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- History Items -->
+    <div id="history-container">
+        {% for detection in detections %}
+        <div class="history-item detection-item" 
+             data-status="{% if detection.is_cured %}cured{% else %}ongoing{% endif %}"
+             data-date="{{ detection.created_at.isoformat() }}"
+             data-confidence="{{ detection.prediction.confidence }}">
+            <div class="row align-items-center">
+                <!-- Image -->
+                <div class="col-md-2 col-3">
+                    {% if detection.image_data %}
+                    <img src="data:image/jpeg;base64,{{ detection.image_data }}" 
+                         class="img-thumbnail zoomable-image" 
+                         style="width: 80px; height: 80px; object-fit: cover; cursor: pointer;"
+                         alt="Plant Image">
+                    {% else %}
+                    <div class="bg-light d-flex align-items-center justify-content-center rounded" 
+                         style="width: 80px; height: 80px;">
+                        <i class="fas fa-leaf fa-2x text-muted"></i>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Detection Info -->
+                <div class="col-md-4 col-9">
+                    <h6 class="mb-1">
+                        {% if farmer_language == 'hi' %}
+                            {{ translate_text(detection.prediction.plant + ' - ' + detection.prediction.disease, 'hi') }}
+                        {% else %}
+                            {{ detection.prediction.plant }} - {{ detection.prediction.disease }}
+                        {% endif %}
+                    </h6>
+                    <div class="mb-2">
+                        <small class="text-muted">
+                            <i class="fas fa-calendar me-1"></i>
+                            {{ detection.created_at.strftime('%d %b %Y, %I:%M %p') }}
+                        </small>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar" 
+                             style="width: {{ detection.prediction.confidence * 100 }}%; background-color: {{ 'var(--bs-success)' if detection.prediction.confidence > 0.8 else 'var(--bs-warning)' if detection.prediction.confidence > 0.6 else 'var(--bs-danger)' }};">
+                        </div>
+                    </div>
+                    <small class="text-muted">
+                        {% if farmer_language == 'hi' %}विश्वास{% else %}Confidence{% endif %}: 
+                        {{ "%.1f"|format(detection.prediction.confidence * 100) }}%
+                    </small>
+                </div>
+
+                <!-- Status -->
+                <div class="col-md-2 col-6 text-center">
+                    {% if detection.is_cured %}
+                        <span class="status-badge status-cured">
+                            <i class="fas fa-check me-1"></i>
+                            {% if farmer_language == 'hi' %}ठीक हो गया{% else %}Cured{% endif %}
+                        </span>
+                        {% if detection.cure_date %}
+                        <div class="mt-1">
+                            <small class="text-muted">
+                                {{ detection.cure_date.strftime('%d %b %Y') }}
+                            </small>
+                        </div>
+                        {% endif %}
+                    {% else %}
+                        <span class="status-badge status-pending">
+                            <i class="fas fa-clock me-1"></i>
+                            {% if farmer_language == 'hi' %}इलाज जारी{% else %}Treatment Ongoing{% endif %}
+                        </span>
+                        <div class="mt-1">
+                            <small class="text-muted">
+                                {% if farmer_language == 'hi' %}
+                                    {{ (loop.index0 + 1) }} दिन पहले
+                                {% else %}
+                                    {{ (loop.index0 + 1) }} days ago
+                                {% endif %}
+                            </small>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Actions -->
+                <div class="col-md-4 col-6 text-end">
+                    <div class="btn-group" role="group">
+                        <a href="{{ url_for('results', detection_id=detection._id) }}" 
+                           class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-eye me-1"></i>
+                            {% if farmer_language == 'hi' %}विवरण{% else %}View{% endif %}
+                        </a>
+                        
+                        {% if not detection.is_cured %}
+                        <a href="{{ url_for('mark_cured', detection_id=detection._id) }}" 
+                           class="btn btn-sm btn-success"
+                           onclick="return confirm('{% if farmer_language == 'hi' %}क्या इलाज सफल रहा?{% else %}Was the treatment successful?{% endif %}')">
+                            <i class="fas fa-check me-1"></i>
+                            {% if farmer_language == 'hi' %}ठीक{% else %}Cure{% endif %}
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% else %}
+    <!-- Empty State -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-seedling fa-4x text-muted mb-4"></i>
+                    <h4 class="text-muted mb-3">
+                        {% if farmer_language == 'hi' %}
+                            अभी तक कोई जांच नहीं
+                        {% else %}
+                            No Detection History Yet
+                        {% endif %}
+                    </h4>
+                    <p class="text-muted mb-4">
+                        {% if farmer_language == 'hi' %}
+                            अपनी पहली फसल की बीमारी की जांच शुरू करें और अपना इतिहास बनाना शुरू करें
+                        {% else %}
+                            Start your first crop disease check and begin building your history
+                        {% endif %}
+                    </p>
+                    <a href="{{ url_for('upload') }}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-camera me-2"></i>
+                        {% if farmer_language == 'hi' %}पहली जांच शुरू करें{% else %}Start First Check{% endif %}
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+
+
+
+{% block extra_scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const filterSelect = document.getElementById("status-filter");
+    const sortSelect = document.getElementById("sort-option");
+    const container = document.getElementById("history-container");
+
+    function applyFiltersAndSort() {
+        const filterValue = filterSelect.value;
+        const sortValue = sortSelect.value;
+        const items = Array.from(container.getElementsByClassName("detection-item"));
+
+        // Filter logic
+        items.forEach(item => {
+            const status = item.getAttribute("data-status");
+            if (filterValue === "all" || filterValue === status) {
+                item.style.display = "";
+            } else {
+                item.style.display = "none";
+            }
+        });
+
+        // Sorting logic
+        const visibleItems = items.filter(item => item.style.display !== "none");
+
+        visibleItems.sort((a, b) => {
+            if (sortValue === "newest" || sortValue === "oldest") {
+                const dateA = new Date(a.getAttribute("data-date"));
+                const dateB = new Date(b.getAttribute("data-date"));
+                return sortValue === "newest" ? dateB - dateA : dateA - dateB;
+            } 
+            else if (sortValue === "confidence") {
+                const confA = parseFloat(a.getAttribute("data-confidence"));
+                const confB = parseFloat(b.getAttribute("data-confidence"));
+                return confB - confA;
+            }
+            return 0;
+        });
+
+        // Reorder items in container
+        visibleItems.forEach(item => container.appendChild(item));
+    }
+
+    // Event listeners
+    filterSelect.addEventListener("change", applyFiltersAndSort);
+    sortSelect.addEventListener("change", applyFiltersAndSort);
+});
+</script>
+{% endblock %}
+
+
+
+<style>
+.history-item {
+    background-color: #1b2a2f;
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+}
+.history-item h6,
+.history-item small,
+.history-item .badge {
+    color: #f1f1f1 !important;
+}
+.history-item .badge.bg-info {
+    background-color: #17a2b8 !important;
+    color: #fff !important;
+}
+.history-item:hover {
+    background-color: #22343a;
+    transition: background-color 0.3s ease;
+}
+</style>
+{% endblock %}
